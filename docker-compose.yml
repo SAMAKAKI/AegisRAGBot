@@ -1,0 +1,13 @@
+version: '3.8'
+
+services:
+  aegis-rag-bot:
+    build: .
+    container_name: aegis-rag-bot
+    restart: always
+    env_file: 
+      - .env
+    volumes:
+      - .:/app
+      - /app/.venv/
+      - /app/__pycache__/

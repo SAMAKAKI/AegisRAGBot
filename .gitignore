@@ -1,0 +1,6 @@
+__pycache__
+faiss_index
+opis.md
+.venv/
+
+.env

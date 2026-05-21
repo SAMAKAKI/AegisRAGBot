@@ -1,0 +1,8 @@
+langchain
+langchain-community
+langchain-groq
+langchain-huggingface
+faiss-cpu
+python-dotenv
+sentence-transformers
+discord.py
