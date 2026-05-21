@@ -12,7 +12,7 @@ class QuizView(discord.ui.View):
     async def handle_answer(self, interaction: discord.Interaction, button_letter: str):
         if interaction.user.id in self.answered_users:
             await interaction.response.send_message(
-                "❌ Już udzieliłeś odpowiedzi w tym quizie!", ephemeral=True
+                "❌ You have already answered this quiz!", ephemeral=True
             )
             return
 
@@ -20,12 +20,12 @@ class QuizView(discord.ui.View):
 
         if button_letter == self.correct_letter:
             success_embed = discord.Embed(
-                title="🎉 Brawo!",
+                title="🎉 Correct!",
                 color=ALBION_GOLD,
-                description=f"**{interaction.user.mention}**, to prawidłowa odpowiedź!",
+                description=f"**{interaction.user.mention}**, that's the correct answer!",
             )
             success_embed.add_field(
-                name="💡 Uzasadnienie:", value=f"*{self.rationale}*", inline=False
+                name="💡 Rationale:", value=f"*{self.rationale}*", inline=False
             )
 
             await interaction.response.send_message(
@@ -36,7 +36,7 @@ class QuizView(discord.ui.View):
             self.stop()
         else:
             await interaction.response.send_message(
-                f"❌ Skucha {interaction.user.mention}! Spróbuj pomyśleć jeszcze raz w kolejnym pytaniu.",
+                f"❌ Incorrect {interaction.user.mention}! Try thinking about it again in the next question.",
                 ephemeral=True,
             )
 

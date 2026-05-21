@@ -18,25 +18,25 @@ all_docs_chunks = []
 
 
 def get_all_docs_chunks():
-    """Pozwala innym plikom (np. main.py) na pobranie załadowanych fragmentów do quizu"""
+    """Allows other modules (e.g., main.py) to get loaded document chunks for quizzes."""
     return all_docs_chunks
 
 
 def build_or_load_rag(force_reload=False):
-    """Buduje bazę wektorową oraz przygotowuje listę fragmentów do quizów"""
+    """Builds the vector store and prepares the list of document chunks for quizzes."""
     global embeddings_model, all_docs_chunks
 
     if embeddings_model is None:
-        print("🧠 [RAG] Inicjalizacja modelu Embeddingów...")
+        print("🧠 [RAG] Initializing embedding model...")
         embeddings_model = HuggingFaceEmbeddings(model_name="all-MiniLM-L6-v2")
 
     vector_store = None
 
     if force_reload and os.path.exists(FAISS_INDEX_DIR):
-        print("🧹 [RAG] Usuwanie starego indeksu z dysku...")
+        print("🧹 [RAG] Deleting the old index from disk...")
         shutil.rmtree(FAISS_INDEX_DIR)
 
-    print("⏳ [RAG] Przetwarzanie plików .md...")
+    print("⏳ [RAG] Processing .md files...")
     if os.path.exists("./knowledge") and os.listdir("./knowledge"):
         loader = DirectoryLoader(
             "./knowledge",
@@ -50,24 +50,24 @@ def build_or_load_rag(force_reload=False):
         )
         all_docs_chunks = text_splitter.split_documents(documents)
         print(
-            f"📄 Załadowano {len(all_docs_chunks)} fragmentów tekstowych do bazy quizowej."
+            f"📄 Loaded {len(all_docs_chunks)} text chunks into the quiz database."
         )
     else:
-        print("⚠️ [RAG] Folder 'knowledge' jest pusty!")
+        print("⚠️ [RAG] Directory 'knowledge' is empty!")
         all_docs_chunks = []
 
     if os.path.exists(FAISS_INDEX_DIR) and not force_reload:
-        print("📁 [RAG] Ładowanie bazy FAISS z dysku...")
+        print("📁 [RAG] Loading FAISS index from disk...")
         try:
             vector_store = FAISS.load_local(
                 FAISS_INDEX_DIR, embeddings_model, allow_dangerous_deserialization=True
             )
         except Exception as e:
-            print(f"❌ Błąd ładowania: {e}")
+            print(f"❌ Error loading index: {e}")
             vector_store = None
 
     if vector_store is None and all_docs_chunks:
-        print("🧠 [RAG] Generowanie wektorów dla nowej bazy FAISS...")
+        print("🧠 [RAG] Generating vectors for the new FAISS database...")
         vector_store = FAISS.from_documents(all_docs_chunks, embeddings_model)
         vector_store.save_local(FAISS_INDEX_DIR)
 
